@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>chars</title>
+  <style>
+    :root {
+      --bg: #f6f5f0;
+      --surface: #ffffff;
+      --surface-muted: #f0eee7;
+      --surface-hover: #e7e4da;
+      --border: #dcd8cc;
+      --border-strong: #c2bdb0;
+      --text: #181816;
+      --text-secondary: #5c5952;
+      --text-muted: #848076;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --accent-text: #ffffff;
+      --success: #15803d;
+      --success-soft: #f0fdf4;
+      --changed-bg: #eef4ff;
+      --changed-border: #bfdbfe;
+      --shadow-sm: 0 1px 2px rgba(24, 24, 22, 0.05);
+      --shadow-md: 0 4px 14px rgba(24, 24, 22, 0.06);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --font-math: "Noto Sans Math", "STIX Two Math", "Cambria Math", "DejaVu Sans", "Symbola", "Apple Symbols", var(--font-mono), sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg: #111110;
+      --surface: #1a1a18;
+      --surface-muted: #222220;
+      --surface-hover: #2c2c29;
+      --border: #2e2e2a;
+      --border-strong: #43433d;
+      --text: #f3f2ed;
+      --text-secondary: #a8a59b;
+      --text-muted: #78756c;
+      --accent: #60a5fa;
+      --accent-hover: #3b82f6;
+      --accent-soft: #172554;
+      --accent-text: #0b1220;
+      --success: #4ade80;
+      --success-soft: #052e16;
+      --changed-bg: #17233a;
+      --changed-border: #1e3a5f;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 20px 56px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Buttons & Controls */
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 500;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease, transform 0.08s ease;
+    }
+
+    button:hover {
+      background: var(--surface-muted);
+      border-color: var(--border-strong);
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-primary.copied {
+      background: var(--success);
+      border-color: var(--success);
+      color: #ffffff;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-secondary);
+      padding: 5px 9px;
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-hover);
+      border-color: transparent;
+      color: var(--text);
+    }
+
+    .btn-icon {
+      padding: 7px 9px;
+    }
+
+    /* Main Workspace Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 780px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pane {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .pane-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-muted);
+    }
+
+    .pane-title {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pane-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .pane-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .editor {
+      width: 100%;
+      min-height: 220px;
+      flex: 1;
+      border: none;
+      resize: vertical;
+      padding: 16px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1.05rem;
+      line-height: 1.65;
+      outline: none;
+    }
+
+    .editor-ascii {
+      font-family: var(--font-mono);
+    }
+
+    .editor-math {
+      font-family: "XVF", "TwitterChirp", var(--font-math);
+    }
+
+    .editor::placeholder {
+      color: var(--text-muted);
+    }
+
+    .pane-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-muted);
+      font-size: 0.76rem;
+      font-family: var(--font-mono);
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+    }
+
+    .samples {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .sample-chip {
+      font-size: 0.75rem;
+      font-family: var(--font-mono);
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+    }
+
+    .sample-chip:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
+    }
+
+    /* Reference & Inspector Section */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      margin-top: 20px;
+    }
+
+    .tabs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--surface-muted);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .tab-buttons {
+      display: flex;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: var(--surface-hover);
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--text);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-hint {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .tab-body {
+      padding: 16px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Character Map */
+    .map-section {
+      margin-bottom: 18px;
+    }
+
+    .map-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .map-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .map-heading h3 {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .map-heading span {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .char-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
+      gap: 6px;
+    }
+
+    .char-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 4px 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      transition: background 0.1s ease, border-color 0.1s ease, transform 0.08s ease;
+    }
+
+    .char-tile:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .char-tile .glyph {
+      font-family: var(--font-math);
+      font-size: 1.35rem;
+      line-height: 1.25;
+      color: var(--text);
+    }
+
+    .char-tile .ascii {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .char-tile .cp {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      color: var(--text-muted);
+    }
+
+    /* Inspector */
+    .inspector-empty {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      padding: 12px 0;
+      text-align: center;
+    }
+
+    .inspector-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .token {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 58px;
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      font-family: var(--font-mono);
+    }
+
+    .token.converted {
+      background: var(--changed-bg);
+      border-color: var(--changed-border);
+    }
+
+    .token .t-out {
+      font-family: var(--font-math);
+      font-size: 1.15rem;
+      line-height: 1.25;
+      color: var(--text);
+    }
+
+    .token .t-in {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+    }
+
+    .token .t-cp {
+      font-size: 0.64rem;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .inspector-note {
+      margin-top: 10px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--text);
+      color: var(--bg);
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-family: var(--font-mono);
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .kbd {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>chars</h1>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="themeBtn" class="btn-icon" title="Toggle light / dark theme" aria-label="Toggle theme">
+          ☾
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="pane">
+        <div class="pane-header">
+          <div class="pane-title">
+            <span id="inputTitle">Standard ASCII</span>
+            <span class="pane-tag" id="inputTag">Input</span>
+          </div>
+          <div class="pane-actions">
+            <button type="button" class="btn-ghost" id="pasteBtn" title="Paste from clipboard">Paste</button>
+            <button type="button" class="btn-ghost" id="clearBtn" title="Clear input">Clear</button>
+          </div>
+        </div>
+        <textarea
+          id="inputArea"
+          class="editor editor-ascii"
+          placeholder="Type or paste text here…"
+          spellcheck="false"
+          autofocus
+        ></textarea>
+        <div class="pane-footer">
+          <div class="samples" aria-label="Sample texts">
+            <span>Try:</span>
+            <button type="button" class="sample-chip" data-sample="Hello, World! 2026">Hello, World!</button>
+            <button type="button" class="sample-chip" data-sample="git commit -m &quot;release v2.4.0&quot;">CLI command</button>
+            <button type="button" class="sample-chip" data-sample="ABCDEFGHIJKLMNOPQRSTUVWXYZ&#10;abcdefghijklmnopqrstuvwxyz&#10;0123456789 !@#$%^&amp;*()_+-=[]{}">Full set</button>
+          </div>
+          <span id="inputStats">0 chars</span>
+        </div>
+      </section>
+
+      <section class="pane">
+        <div class="pane-header">
+          <div class="pane-title">
+            <span id="outputTitle">Unicode Math Monospace</span>
+            <span class="pane-tag" id="outputTag">Output</span>
+          </div>
+          <div class="pane-actions">
+            <button type="button" class="btn-ghost" id="copyEscapesBtn" title="Copy as JavaScript / Unicode code points">U+…</button>
+            <button type="button" class="btn-primary" id="copyBtn" title="Copy converted text (Ctrl/Cmd + Shift + C)">
+              Copy
+            </button>
+          </div>
+        </div>
+        <textarea
+          id="outputArea"
+          class="editor editor-math"
+          readonly
+          placeholder="Converted output appears here…"
+          aria-label="Converted output"
+        ></textarea>
+        <div class="pane-footer">
+          <span id="conversionStats">0 converted · 0 unchanged</span>
+          <span id="byteStats">0 UTF-8 bytes</span>
+        </div>
+      </section>
+    </main>
+
+    <section class="panel">
+      <div class="tabs">
+        <div class="tab-buttons" role="tablist">
+          <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="map">
+            Character Map (62)
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="inspector">
+            Code Point Inspector
+          </button>
+        </div>
+        <span class="tab-hint" id="tabHint">Click any tile to copy glyph · Shift+Click to insert</span>
+      </div>
+
+      <div class="tab-body" id="tabMap">
+        <div class="map-section">
+          <div class="map-heading">
+            <h3>Uppercase Letters (A–Z)</h3>
+            <span>U+1D670 – U+1D689</span>
+          </div>
+          <div class="char-grid" id="gridUpper"></div>
+        </div>
+
+        <div class="map-section">
+          <div class="map-heading">
+            <h3>Lowercase Letters (a–z)</h3>
+            <span>U+1D68A – U+1D6A3</span>
+          </div>
+          <div class="char-grid" id="gridLower"></div>
+        </div>
+
+        <div class="map-section">
+          <div class="map-heading">
+            <h3>Digits (0–9)</h3>
+            <span>U+1D7F6 – U+1D7FF</span>
+          </div>
+          <div class="char-grid" id="gridDigits"></div>
+        </div>
+      </div>
+
+      <div class="tab-body hidden" id="tabInspector">
+        <div id="inspectorContent"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const UPPER_START = 0x1D670; // 𝙰 (A–Z -> U+1D670–U+1D689)
+      const LOWER_START = 0x1D68A; // 𝚊 (a–z -> U+1D68A–U+1D6A3)
+      const DIGIT_START = 0x1D7F6; // 𝟶 (0–9 -> U+1D7F6–U+1D7FF)
+
+      const inputArea = document.getElementById("inputArea");
+      const outputArea = document.getElementById("outputArea");
+      const inputStats = document.getElementById("inputStats");
+      const conversionStats = document.getElementById("conversionStats");
+      const byteStats = document.getElementById("byteStats");
+
+      const copyBtn = document.getElementById("copyBtn");
+      const copyEscapesBtn = document.getElementById("copyEscapesBtn");
+      const pasteBtn = document.getElementById("pasteBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const themeBtn = document.getElementById("themeBtn");
+
+      const tabButtons = document.querySelectorAll(".tab-btn");
+      const tabMap = document.getElementById("tabMap");
+      const tabInspector = document.getElementById("tabInspector");
+      const tabHint = document.getElementById("tabHint");
+      const inspectorContent = document.getElementById("inspectorContent");
+      const toastEl = document.getElementById("toast");
+
+      let toastTimer = null;
+      let copyResetTimer = null;
+      const textEncoder = new TextEncoder();
+
+      function formatCodePoint(cp) {
+        return "U+" + cp.toString(16).toUpperCase().padStart(4, "0");
+      }
+
+      function convertChar(ch) {
+        const cp = ch.codePointAt(0);
+        if (cp >= 0x41 && cp <= 0x5A) {
+          return { out: String.fromCodePoint(UPPER_START + (cp - 0x41)), changed: true };
+        }
+        if (cp >= 0x61 && cp <= 0x7A) {
+          return { out: String.fromCodePoint(LOWER_START + (cp - 0x61)), changed: true };
+        }
+        if (cp >= 0x30 && cp <= 0x39) {
+          return { out: String.fromCodePoint(DIGIT_START + (cp - 0x30)), changed: true };
+        }
+        return { out: ch, changed: false };
+      }
+
+      function convertText(text) {
+        let out = "";
+        let convertedCount = 0;
+        let unchangedCount = 0;
+        const tokens = [];
+
+        for (const ch of text) {
+          const res = convertChar(ch);
+          out += res.out;
+          if (res.changed) {
+            convertedCount++;
+          } else {
+            unchangedCount++;
+          }
+          if (tokens.length < 250) {
+            tokens.push({
+              inChar: ch,
+              outChar: res.out,
+              outCp: res.out.codePointAt(0),
+              changed: res.changed
+            });
+          }
+        }
+
+        return {
+          output: out,
+          totalChars: convertedCount + unchangedCount,
+          convertedCount,
+          unchangedCount,
+          tokens
+        };
+      }
+
+      function visibleLabel(ch) {
+        if (ch === " ") return "SPC";
+        if (ch === "\n") return "LF";
+        if (ch === "\r") return "CR";
+        if (ch === "\t") return "TAB";
+        return ch;
+      }
+
+      function renderInspector(result) {
+        if (result.totalChars === 0) {
+          inspectorContent.innerHTML =
+            '<div class="inspector-empty">Type or paste text above to inspect individual code points.</div>';
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        const grid = document.createElement("div");
+        grid.className = "inspector-grid";
+
+        for (const tok of result.tokens) {
+          const el = document.createElement("div");
+          el.className = "token" + (tok.changed ? " converted" : "");
+          el.title = `${visibleLabel(tok.inChar)} → ${visibleLabel(tok.outChar)} (${formatCodePoint(tok.outCp)})`;
+
+          const outSpan = document.createElement("span");
+          outSpan.className = "t-out";
+          outSpan.textContent = visibleLabel(tok.outChar);
+
+          const inSpan = document.createElement("span");
+          inSpan.className = "t-in";
+          inSpan.textContent = tok.changed ? `from ${visibleLabel(tok.inChar)}` : "kept";
+
+          const cpSpan = document.createElement("span");
+          cpSpan.className = "t-cp";
+          cpSpan.textContent = formatCodePoint(tok.outCp);
+
+          el.append(outSpan, inSpan, cpSpan);
+          grid.appendChild(el);
+        }
+
+        frag.appendChild(grid);
+
+        if (result.totalChars > result.tokens.length) {
+          const note = document.createElement("div");
+          note.className = "inspector-note";
+          note.textContent = `Showing first ${result.tokens.length} of ${result.totalChars} characters.`;
+          frag.appendChild(note);
+        }
+
+        inspectorContent.innerHTML = "";
+        inspectorContent.appendChild(frag);
+      }
+
+      function update() {
+        const result = convertText(inputArea.value);
+        outputArea.value = result.output;
+
+        const charWord = result.totalChars === 1 ? "char" : "chars";
+        inputStats.textContent = `${result.totalChars} ${charWord}`;
+        conversionStats.textContent = `${result.convertedCount} converted · ${result.unchangedCount} unchanged`;
+
+        const utf8Bytes = textEncoder.encode(result.output).length;
+        const utf16Units = result.output.length;
+        byteStats.textContent = `${utf8Bytes} UTF-8 bytes · ${utf16Units} UTF-16 units`;
+
+        if (!tabInspector.classList.contains("hidden")) {
+          renderInspector(result);
+        }
+      }
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove("show");
+        }, 1800);
+      }
+
+      async function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+        const temp = document.createElement("textarea");
+        temp.value = text;
+        temp.style.position = "fixed";
+        temp.style.opacity = "0";
+        document.body.appendChild(temp);
+        temp.focus();
+        temp.select();
+        let ok = false;
+        try {
+          ok = document.execCommand("copy");
+        } finally {
+          document.body.removeChild(temp);
+        }
+        return ok;
+      }
+
+      async function handleCopyOutput() {
+        const text = outputArea.value;
+        if (!text) {
+          showToast("Nothing to copy");
+          return;
+        }
+        try {
+          await copyText(text);
+          copyBtn.textContent = "Copied ✓";
+          copyBtn.classList.add("copied");
+          clearTimeout(copyResetTimer);
+          copyResetTimer = setTimeout(() => {
+            copyBtn.textContent = "Copy";
+            copyBtn.classList.remove("copied");
+          }, 1500);
+          showToast("Copied converted text");
+        } catch {
+          showToast("Clipboard permission denied");
+        }
+      }
+
+      async function handleCopyCodePoints() {
+        const text = outputArea.value;
+        if (!text) {
+          showToast("Nothing to copy");
+          return;
+        }
+        const cps = Array.from(text, (ch) => formatCodePoint(ch.codePointAt(0))).join(" ");
+        try {
+          await copyText(cps);
+          showToast("Copied Unicode code points");
+        } catch {
+          showToast("Clipboard permission denied");
+        }
+      }
+
+      function buildCharacterMap() {
+        function populate(containerId, asciiStart, mathStart, count) {
+          const container = document.getElementById(containerId);
+          const frag = document.createDocumentFragment();
+
+          for (let i = 0; i < count; i++) {
+            const asciiChar = String.fromCodePoint(asciiStart + i);
+            const mathCp = mathStart + i;
+            const mathChar = String.fromCodePoint(mathCp);
+            const cpLabel = formatCodePoint(mathCp);
+
+            const tile = document.createElement("button");
+            tile.type = "button";
+            tile.className = "char-tile";
+            tile.title = `${asciiChar} → ${mathChar} (${cpLabel}) — Click to copy, Shift+Click to insert`;
+            tile.innerHTML = `
+              <span class="glyph">${mathChar}</span>
+              <span class="ascii">${asciiChar}</span>
+              <span class="cp">${cpLabel}</span>
+            `;
+
+            tile.addEventListener("click", async (e) => {
+              if (e.shiftKey) {
+                const start = inputArea.selectionStart ?? inputArea.value.length;
+                const end = inputArea.selectionEnd ?? inputArea.value.length;
+                inputArea.setRangeText(asciiChar, start, end, "end");
+                inputArea.focus();
+                update();
+                showToast(`Inserted ${asciiChar}`);
+              } else {
+                try {
+                  await copyText(mathChar);
+                  showToast(`Copied ${mathChar} (${cpLabel})`);
+                } catch {
+                  showToast("Clipboard permission denied");
+                }
+              }
+            });
+
+            frag.appendChild(tile);
+          }
+
+          container.appendChild(frag);
+        }
+
+        populate("gridUpper", 0x41, UPPER_START, 26);
+        populate("gridLower", 0x61, LOWER_START, 26);
+        populate("gridDigits", 0x30, DIGIT_START, 10);
+      }
+
+      // Theme handling (light mode by default)
+      function setTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        themeBtn.textContent = theme === "dark" ? "☀" : "☾";
+        try {
+          localStorage.setItem("math-mono-theme", theme);
+        } catch {}
+      }
+
+      function initTheme() {
+        let saved = null;
+        try {
+          saved = localStorage.getItem("math-mono-theme");
+        } catch {}
+        setTheme(saved === "dark" ? "dark" : "light");
+      }
+
+      // Event Listeners
+      inputArea.addEventListener("input", update);
+
+      copyBtn.addEventListener("click", handleCopyOutput);
+      copyEscapesBtn.addEventListener("click", handleCopyCodePoints);
+
+      pasteBtn.addEventListener("click", async () => {
+        try {
+          const text = await navigator.clipboard.readText();
+          inputArea.value = text;
+          inputArea.focus();
+          update();
+          showToast("Pasted from clipboard");
+        } catch {
+          showToast("Paste blocked — press Ctrl/Cmd+V in the input box");
+          inputArea.focus();
+        }
+      });
+
+      clearBtn.addEventListener("click", () => {
+        inputArea.value = "";
+        inputArea.focus();
+        update();
+      });
+
+      themeBtn.addEventListener("click", () => {
+        const current = document.documentElement.getAttribute("data-theme");
+        setTheme(current === "dark" ? "light" : "dark");
+      });
+
+      document.querySelectorAll(".sample-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          inputArea.value = chip.dataset.sample;
+          update();
+        });
+      });
+
+      tabButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.tab;
+          tabButtons.forEach((b) => {
+            const active = b.dataset.tab === target;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", String(active));
+          });
+          const showMap = target === "map";
+          tabMap.classList.toggle("hidden", !showMap);
+          tabInspector.classList.toggle("hidden", showMap);
+          tabHint.textContent = showMap
+            ? "Click any tile to copy glyph · Shift+Click to insert"
+            : "Highlighted tiles show converted characters";
+          if (!showMap) {
+            renderInspector(convertText(inputArea.value));
+          }
+        });
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === "c") {
+          e.preventDefault();
+          handleCopyOutput();
+        }
+      });
+
+      // Initialize
+      initTheme();
+      buildCharacterMap();
+      inputArea.value = "Hello, World! 2026";
+      update();
+    })();
+  </script>
+</body>
+</html>
